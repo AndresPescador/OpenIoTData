@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { DataChart } from "@/components/dataset/data-chart";
+import { DatasetCitation } from "@/components/dataset/dataset-citation";
 import { SensorMap } from "@/components/map/sensor-map";
 import { DemoNotice } from "@/components/shared/demo-notice";
 import { ErrorState, LoadingState } from "@/components/shared/query-state";
@@ -35,6 +36,8 @@ function Summary({ dataset }: { dataset: Dataset }) {
           <p className="lead-copy">{dataset.description}</p>
           <div className="tag-list" aria-label="Etiquetas">{dataset.tags.map((tag) => <Badge key={tag}>{tag}</Badge>)}</div>
         </section>
+
+        <DatasetCitation dataset={dataset} accessedAt={new Date().toISOString().slice(0, 10)} />
 
         <section className="detail-section">
           <div className="section-heading"><div><h2>Esquema inferido</h2><p>Tipos detectados en la versión {dataset.version}. El publicador puede corregir el mapeo semántico.</p></div><Badge>{dataset.schema.length} campos</Badge></div>
