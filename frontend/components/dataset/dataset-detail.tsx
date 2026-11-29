@@ -163,7 +163,7 @@ export function DatasetDetail({ slug }: { slug: string }) {
       <div className="detail-breadcrumb"><Link href="/datasets">Datasets</Link><ChevronRight aria-hidden="true" size={14} /><span>{dataset.topic}</span><ChevronRight aria-hidden="true" size={14} /><span aria-current="page">{dataset.title}</span></div>
       <header className="dataset-header">
         <div className="dataset-header__copy">
-          <div className="detail-badges"><Badge>{dataset.sensorType}</Badge><Badge>{dataset.license}</Badge><span>v{dataset.version}</span></div>
+          <div className="detail-badges"><Badge>{dataset.sensorType}</Badge><Badge>{dataset.license}</Badge>{dataset.illustrative ? <Badge className="badge--illustrative">Datos ilustrativos</Badge> : null}<span>v{dataset.version}</span></div>
           <h1>{dataset.title}</h1>
           <p>Publicado por <strong>{dataset.organization}</strong> · Actualizado {formatDate(dataset.updatedAt)}</p>
         </div>

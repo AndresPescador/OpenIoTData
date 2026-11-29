@@ -91,7 +91,13 @@ antes de atribuir el fallo a la aplicación.
 ## Datos demo y límites de seguridad
 
 `make seed` es idempotente y sólo carga contenido sintético señalado como
-demostración. Las cargas se consideran hostiles: no omita ClamAV, no publique el
+demostración. Publica 7 datasets ilustrativos (`backend/app/seed.py`) que cubren los
+seis formatos (CSV, TSV, JSON, NDJSON, GeoJSON y Parquet), seis licencias, siete lugares
+de Colombia y una serie histórica de 2023; `ruido-ambiental-bogota-demostracion` tiene
+dos versiones publicadas. Los datasets se identifican por slug, las versiones por número
+y los recursos por un UUID v5 determinista, de modo que repetir el seed no duplica
+filas ni objetos y nunca sobrescribe un original; una versión interrumpida se reanuda.
+El modo demo del frontend (`frontend/lib/demo-data.ts`) refleja el mismo catálogo. Las cargas se consideran hostiles: no omita ClamAV, no publique el
 bucket, no interpole SQL y no exponga tokens completos en listados o logs. El secreto
 de ingesta se muestra una única vez al crearlo y sólo se conserva su hash.
 

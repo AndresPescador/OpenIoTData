@@ -617,6 +617,7 @@ code { overflow-wrap: anywhere; }
 .not-found-state h1 { margin: 20px 0 8px; }
 .not-found-state p { color: var(--graphite); }
 
+.badge--illustrative { color: #812b1d; background: var(--vermilion-pale); border-color: #d49a8e; }
 /* Citation and sharing block (dataset summary). */
 .citation-card { padding: 22px 24px 20px; background: var(--paper-raised); border: 1px solid var(--line-strong); border-top: 3px solid var(--ink); }
 .citation-card__header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }

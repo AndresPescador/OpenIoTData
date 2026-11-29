@@ -187,6 +187,11 @@ function locationFrom(coverage: BackendSpatialCoverage | null, fallback = "Cober
   };
 }
 
+/** Seeded demonstration datasets declare themselves through their tags. */
+export function isIllustrative(tags: string[]): boolean {
+  return tags.some((tag) => ["demostración", "demostracion", "ilustrativo", "ilustrativa"].includes(tag.toLocaleLowerCase("es")));
+}
+
 function emptyDataset(summary: BackendDatasetSummary): Dataset {
   const date = summary.published_at?.slice(0, 10) ?? "1970-01-01";
   return {
@@ -219,6 +224,7 @@ function emptyDataset(summary: BackendDatasetSummary): Dataset {
     resources: [],
     activity: [],
     quality: { technical: "Con observaciones", completeness: 0, provenance: "Declarada" },
+    illustrative: isIllustrative(summary.tags),
     status: summary.status,
   };
 }
