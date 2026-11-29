@@ -145,3 +145,46 @@ export interface ModerationItem {
   status: "Pendiente" | "En cuarentena" | "Revisado";
   reportedAt: string;
 }
+
+export interface StatsBucket {
+  key: string;
+  datasets: number;
+  resources: number;
+  rows: number;
+}
+
+export interface StatsLocation {
+  slug: string;
+  title: string;
+  topic?: string | null;
+  latitude: number;
+  longitude: number;
+}
+
+export interface CatalogStats {
+  generatedAt: string;
+  totals: {
+    datasets: number;
+    publishedVersions: number;
+    resources: number;
+    rows: number;
+    bytes: number;
+    downloads: number;
+  };
+  byTopic: StatsBucket[];
+  byFormat: StatsBucket[];
+  byLicense: StatsBucket[];
+  geographic: {
+    withLocation: number;
+    withoutLocation: number;
+    /** [west, south, east, north] in EPSG:4326. */
+    bbox: [number, number, number, number] | null;
+    locations: StatsLocation[];
+  };
+  temporal: {
+    withCoverage: number;
+    start: string | null;
+    end: string | null;
+    byYear: Array<{ year: number; datasets: number }>;
+  };
+}

@@ -42,6 +42,7 @@ El password grant se habilita sólo para ejemplos locales. El frontend incluido 
 | `POST /datasets/{slug}/query` | Columnas, filtros, orden y paginación parametrizados |
 | `GET /datasets/{slug}/resources/{id}/download` | Original o `?normalized=true`; URL temporal/descarga |
 | `GET /map/datasets` | FeatureCollection; admite `bbox=west,south,east,north` |
+| `GET /stats` | Métricas agregadas del catálogo publicado (totales, temas, formatos, licencias, cobertura) |
 | `POST /datasets/{slug}/reports` | Reporte comunitario, autenticación opcional |
 
 Ejemplos:
@@ -65,6 +66,43 @@ curl --fail --silent -X POST "$API/datasets/ruido-ambiental-bogota-demostracion/
 ```
 
 Operadores admitidos: `eq`, `ne`, `gt`, `gte`, `lt`, `lte`, `in` e `is_null`. Las columnas deben existir en el perfil inferido. El servidor impone límites aunque el cliente solicite valores superiores. No existe SQL libre.
+
+## Estadísticas públicas del catálogo
+
+`GET /stats` es anónimo y agrega **sólo** datasets publicados y públicos, usando la
+versión actual de cada uno (el mismo criterio que `GET /datasets`). Con el catálogo vacío
+responde `200` con ceros, listas vacías y `null`.
+
+```bash
+curl --fail --silent "$API/stats" | jq '.totals, .by_format[0], .temporal.by_year'
+```
+
+```json
+{
+  "generated_at": "2026-11-28T19:40:00Z",
+  "totals": {"datasets": 7, "published_versions": 8, "resources": 7,
+             "rows": 1128, "bytes": 151234, "downloads": 3},
+  "by_topic":   [{"key": "calidad del aire", "datasets": 1, "resources": 0, "rows": 0}],
+  "by_format":  [{"key": "csv", "datasets": 2, "resources": 2, "rows": 264}],
+  "by_license": [{"key": "CC BY 4.0", "datasets": 2, "resources": 0, "rows": 0}],
+  "geographic": {"datasets_with_location": 7, "datasets_without_location": 0,
+                 "bbox": [-76.545, 3.415, -73.101, 11.009],
+                 "locations": [{"slug": "...", "title": "...", "topic": "...",
+                                "latitude": 6.2463, "longitude": -75.5731}]},
+  "temporal":   {"datasets_with_coverage": 7, "starts_at": "2023-03-01T00:00:00Z",
+                 "ends_at": "2026-11-02T23:00:00Z",
+                 "by_year": [{"year": 2023, "datasets": 1}, {"year": 2026, "datasets": 6}]}
+}
+```
+
+- `by_topic` y `by_license` cuentan datasets (`resources`/`rows` quedan en 0); un tema o
+  licencia ausente se agrupa como `Sin tema`/`Sin licencia`.
+- `by_format` cuenta datasets cuya versión actual tiene ese formato, además de recursos y
+  filas por formato. Los desgloses se ordenan por número de datasets y luego por clave.
+- `geographic.bbox` es la envolvente `[west, south, east, north]` (EPSG:4326) de las
+  coberturas declaradas; `locations` lista sus centroides.
+- `temporal.by_year` cuenta cuántos datasets tienen cobertura en cada año.
+- `downloads` es la suma de los contadores públicos de descarga.
 
 ## Crear un borrador
 

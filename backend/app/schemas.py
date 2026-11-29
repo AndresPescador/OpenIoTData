@@ -393,3 +393,56 @@ class AdminReportRead(BaseModel):
 
 class ReportStatusUpdate(StrictModel):
     status: Literal["reviewing", "resolved", "dismissed"]
+
+
+class StatsTotals(BaseModel):
+    datasets: int
+    published_versions: int
+    resources: int
+    rows: int
+    bytes: int
+    downloads: int
+
+
+class StatsBucket(BaseModel):
+    key: str
+    datasets: int
+    resources: int = 0
+    rows: int = 0
+
+
+class StatsLocation(BaseModel):
+    slug: str
+    title: str
+    topic: str | None
+    latitude: float
+    longitude: float
+
+
+class StatsGeographic(BaseModel):
+    datasets_with_location: int
+    datasets_without_location: int
+    bbox: tuple[float, float, float, float] | None
+    locations: list[StatsLocation]
+
+
+class StatsYear(BaseModel):
+    year: int
+    datasets: int
+
+
+class StatsTemporal(BaseModel):
+    datasets_with_coverage: int
+    starts_at: datetime | None
+    ends_at: datetime | None
+    by_year: list[StatsYear]
+
+
+class CatalogStats(BaseModel):
+    generated_at: datetime
+    totals: StatsTotals
+    by_topic: list[StatsBucket]
+    by_format: list[StatsBucket]
+    by_license: list[StatsBucket]
+    geographic: StatsGeographic
+    temporal: StatsTemporal
