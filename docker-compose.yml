@@ -154,6 +154,7 @@ services:
       - "127.0.0.1:${KEYCLOAK_PORT:-8081}:8080"
     volumes:
       - ./infra/keycloak/openiotdata-realm.json:/opt/keycloak/data/import/openiotdata-realm.json:ro
+      - ./infra/keycloak/themes:/opt/keycloak/themes:ro
     depends_on:
       postgres:
         condition: service_healthy

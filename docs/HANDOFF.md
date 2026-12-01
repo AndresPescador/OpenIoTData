@@ -68,6 +68,13 @@ El realm se importa cuando Keycloak crea sus datos por primera vez. Si un volume
 local anterior no contiene `demo.moderator`, cree ese usuario y asígnele los roles
 `publisher` y `moderator` desde la consola local; no borre volúmenes con datos útiles.
 
+Las pantallas de login y registro usan el tema `openiotdata`
+(`infra/keycloak/themes/openiotdata/`, montado de sólo lectura en `/opt/keycloak/themes`).
+Como el import no se repite sobre un realm existente, `make bootstrap` ejecuta
+`scripts/keycloak-theme.sh`, que fija `loginTheme=openiotdata` y los idiomas `es`/`en`
+con `kcadm.sh`; puede repetirse con `make keycloak-theme`. En `start-dev` la caché de
+temas está desactivada: basta recargar la página para ver cambios en `.ftl` o `.css`.
+
 ## Ciclo diario, pruebas y depuración
 
 ```bash

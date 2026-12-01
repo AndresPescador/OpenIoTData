@@ -235,7 +235,7 @@ Si se activa en Compose para una comprobación aislada, reconstruya `frontend` p
 NEXT_PUBLIC_DEMO_MODE=true docker compose build frontend
 ```
 
-La pantalla de inicio de sesión de Keycloak permite crear una cuenta local mediante “Crear cuenta”. Las cuentas locales pueden publicar datasets y el catálogo sigue siendo anónimo para lectura.
+La pantalla de inicio de sesión de Keycloak (tema propio `openiotdata`, con la misma identidad visual del portal) permite crear una cuenta local mediante “Crear cuenta”. Las cuentas locales pueden publicar datasets y el catálogo sigue siendo anónimo para lectura.
 
 Para el proxy de mismo origen, use la pila Compose. El frontend compilado recibe `NEXT_PUBLIC_API_URL=/api/v1`; Nginx conserva la URI al enviarla a FastAPI, por lo que nunca se duplica `/api/v1`.
 
@@ -326,7 +326,7 @@ La transición a ClickHouse, Trino o tiles vectoriales sólo se justifica con da
 ```text
 backend/                 FastAPI, modelos, workers y migraciones
 frontend/                Next.js y experiencia del catálogo
-infra/                   Nginx, realm Keycloak e inicialización PostGIS
+infra/                   Nginx, realm y tema de login de Keycloak, inicialización PostGIS
 scripts/                 bootstrap, seed, checks y backups
 docs/                    API, ingesta, handoff, roadmap, validación, políticas y ADR
 docker-compose.yml       pila local completa

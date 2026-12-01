@@ -29,6 +29,7 @@ if ! docker compose up --build --wait -d; then
   exit 1
 fi
 
+./scripts/keycloak-theme.sh
 ./scripts/seed.sh
 ./scripts/check.sh
 
