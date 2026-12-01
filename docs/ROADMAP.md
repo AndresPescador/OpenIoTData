@@ -25,6 +25,15 @@ Salida: [VALIDATION.md](VALIDATION.md) registra una ejecución integral aprobada
 Salida: los flujos pasan dentro de `make e2e-ui` y API/handoff ya no los describen
 como capacidades «sólo API».
 
+## 1.1 Reutilización y presentación — implementada en esta entrega
+
+- Cita BibTeX/APA y enlace canónico de la versión publicada en la ficha del dataset.
+- Seed idempotente con 7 datasets ilustrativos (seis formatos y licencias).
+- `GET /api/v1/stats` y página pública `/stats` con agregados reales del catálogo.
+- Tema de login y registro `openiotdata` en Keycloak, accesible a 375 px.
+
+Salida: `make validate-beta` aprobado con evidencia en [VALIDATION.md](VALIDATION.md).
+
 ## 2. Observabilidad y resiliencia — siguiente
 
 1. Definir métricas y SLO locales para jobs, latencia de consulta, tasa de fallo,

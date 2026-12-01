@@ -15,9 +15,12 @@ desarrollo y demostración interna; no es una configuración apta para Internet.
 
 La UI cubre catálogo, consulta, mapa, descarga, publicación y gestión del propietario
 (versiones, tokens y archivo). El rol `moderator` puede listar, revisar, resolver o
-descartar reportes en `/admin`. La API pública existente se mantiene compatible; el
-único endpoint añadido para la gestión es el listado seguro de tokens, que nunca
-devuelve su secreto.
+descartar reportes en `/admin`. La ficha de cada dataset ofrece una cita BibTeX/APA y su
+enlace canónico, y `/stats` muestra métricas agregadas del catálogo publicado. La API
+pública existente se mantiene compatible; los endpoints añadidos son aditivos: el
+listado seguro de tokens (nunca devuelve su secreto) y `GET /api/v1/stats` (anónimo,
+sólo datasets publicados y públicos). El login y el registro usan un tema de Keycloak
+propio con la identidad visual del portal.
 
 ## Mapa de servicios
 
@@ -83,8 +86,8 @@ make wait          # esperar healthchecks
 make ps            # estado
 make logs          # logs agregados
 make lint          # Ruff, ESLint y TypeScript
-make test          # 27 backend + 16 frontend
-make check         # servicios, PostGIS y endpoints
+make test          # 36 backend + 40 frontend
+make check         # servicios, PostGIS, endpoints y tema de login
 make down          # detener sin borrar datos
 ```
 
@@ -132,6 +135,10 @@ sensibles y no debe subirse al repositorio.
   sigue siendo una puerta manual por consumo de recursos.
 - Compose usa imágenes externas sin digest y credenciales demo: no desplegar tal cual.
 - La CSP local tolera scripts inline de Next.js; producción requiere nonces/hashes.
+- Keycloak corre en `start-dev` con el tema montado desde el host y la caché de temas
+  desactivada; en producción el tema debe empaquetarse en la imagen y usar `start`.
+- En Windows, `make validate-beta` se detiene en la comprobación de Chromium; siga la
+  secuencia equivalente de la sección «Ejecución en Windows (Git Bash)» del README.
 - El rate limit es por proceso y Redis no está autenticado; ambos requieren rediseño
   antes de escalar horizontalmente.
 - El build local de `npm ci` reporta seis advisories transitivos (dos moderados, dos

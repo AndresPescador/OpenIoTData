@@ -32,6 +32,7 @@
 | Geografía y series temporales | Mapeo de tiempo, sensor y coordenadas; cobertura PostGIS, puntos y visualizaciones. |
 | Reutilización | Previsualización, consulta parametrizada, mapa y descarga versionada del original o normalizado. |
 | Ingesta continua | Lotes append-only con tokens limitados por dataset e `Idempotency-Key`, disponible mediante API. |
+| Citación y métricas | Cita BibTeX/APA y enlace canónico por versión publicada; página `/stats` y `GET /api/v1/stats` con agregados reales del catálogo. |
 
 ## Inicio rápido
 
@@ -64,7 +65,8 @@ Comandos habituales:
 make up       # construir e iniciar
 make wait     # esperar servicios saludables
 make seed     # recargar datos ilustrativos, sin duplicarlos
-make check    # comprobar Compose y endpoints
+make check    # comprobar Compose, endpoints y tema de login
+make keycloak-theme # aplicar el tema de login a un realm ya existente
 make e2e      # publicar/consultar/descargar un dataset temporal y archivarlo
 make e2e-ui   # probar el recorrido crítico desde Chromium y móvil
 make setup-e2e # instalar Chromium de Playwright
@@ -253,7 +255,7 @@ docker compose config --quiet
 bash -n scripts/*.sh
 ```
 
-`make test` ejecuta 27 pruebas backend y 16 frontend. Cada caso backend expira a los
+`make test` ejecuta 36 pruebas backend y 40 frontend. Cada caso backend expira a los
 60 segundos y produce un volcado de stacks a los 45 segundos. `make validate-beta`
 es la puerta manual canónica: ejecuta calidad, arranque, repetición idempotente del
 seed, salud, E2E API, E2E de navegador en escritorio/móvil y salud final. La evidencia se registra en
