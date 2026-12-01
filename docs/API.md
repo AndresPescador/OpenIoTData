@@ -128,7 +128,7 @@ export DATASET_ID="$(jq -r .id /tmp/openiotdata-draft.json)"
 export VERSION_ID="$(jq -r '.versions[0].id' /tmp/openiotdata-draft.json)"
 ```
 
-La licencia declarada pertenece actualmente al dataset y se usa al publicar sus versiones; el modelo no almacena todavía una licencia independiente por versión. La publicación sin esa licencia de dataset falla con `422`. Punto, bbox y GeoJSON `Point`/`Polygon` usan longitud antes de latitud y EPSG:4326.
+La licencia declarada pertenece actualmente al dataset y se usa al publicar sus versiones; el modelo no almacena todavía una licencia independiente por versión. La publicación sin esa licencia de dataset falla con `422`. El campo admite texto, pero el portal usa siempre estos valores canónicos: `CC BY 4.0`, `CC BY-SA 4.0`, `CC0 1.0`, `ODC-By 1.0`, `ODbL 1.0` y `PDDL 1.0` (guía en `/licencias`). Use la misma grafía en el filtro `license` de `GET /datasets`, que compara sin distinguir mayúsculas pero sí guiones y espacios. Punto, bbox y GeoJSON `Point`/`Polygon` usan longitud antes de latitud y EPSG:4326.
 
 ## Cargar un recurso
 

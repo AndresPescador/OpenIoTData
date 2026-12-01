@@ -16,7 +16,8 @@ desarrollo y demostración interna; no es una configuración apta para Internet.
 La UI cubre catálogo, consulta, mapa, descarga, publicación y gestión del propietario
 (versiones, tokens y archivo). El rol `moderator` puede listar, revisar, resolver o
 descartar reportes en `/admin`. La ficha de cada dataset ofrece una cita BibTeX/APA y su
-enlace canónico, y `/stats` muestra métricas agregadas del catálogo publicado. La API
+enlace canónico, `/stats` muestra métricas agregadas del catálogo publicado y `/licencias` explica qué
+permite y qué exige cada licencia ofrecida (lista única en `frontend/lib/licenses.ts`). La API
 pública existente se mantiene compatible; los endpoints añadidos son aditivos: el
 listado seguro de tokens (nunca devuelve su secreto) y `GET /api/v1/stats` (anónimo,
 sólo datasets publicados y públicos). El login y el registro usan un tema de Keycloak

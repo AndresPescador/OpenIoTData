@@ -159,7 +159,7 @@ La vista completa del flujo está disponible en [HTML](docs/diagrams/openiotdata
 3. Sube CSV, TSV, JSON, NDJSON, Parquet o GeoJSON. Para archivos grandes se solicita una URL firmada y se confirma el checksum SHA-256.
 4. ClamAV examina el recurso; el worker infiere campos, calcula estadísticas limitadas y normaliza a Parquet.
 5. Revisa el esquema y, si aplica, mapea tiempo, latitud, longitud, sensor, variables y unidades.
-6. La publicación exige que el dataset tenga una licencia declarada y que todos los recursos estén listos. La versión publicada queda inmutable; el modelo actual no guarda una licencia independiente por versión.
+6. La publicación exige que el dataset tenga una licencia declarada (CC BY 4.0, CC BY-SA 4.0, CC0 1.0, ODC-By 1.0, ODbL 1.0 o PDDL 1.0, explicadas en la guía `/licencias`) y que todos los recursos estén listos. La versión publicada queda inmutable; el modelo actual no guarda una licencia independiente por versión.
 7. Cualquier visitante puede buscar, previsualizar, consultar, ubicar en el mapa y descargar.
 
 La interfaz REST detallada está en [docs/API.md](docs/API.md) y el recorrido con `curl` en [docs/INGESTION.md](docs/INGESTION.md).
@@ -433,4 +433,4 @@ docker-compose.yml       pila local completa
 
 ## Contribuir y licencias
 
-Consulte [CONTRIBUTING.md](CONTRIBUTING.md) y [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). El código se distribuye bajo [Apache License 2.0](LICENSE). Esa licencia no se aplica automáticamente a los datasets: cada publicador debe escoger y declarar una licencia de datos compatible con sus derechos.
+Consulte [CONTRIBUTING.md](CONTRIBUTING.md) y [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). El código se distribuye bajo [Apache License 2.0](LICENSE). Esa licencia no se aplica automáticamente a los datasets: cada publicador debe escoger y declarar una licencia de datos compatible con sus derechos. La guía pública `/licencias` resume qué permite y qué exige cada licencia ofrecida; no constituye asesoría jurídica.

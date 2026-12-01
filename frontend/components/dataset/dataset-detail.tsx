@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDataset, getDatasetPoints, getReadings } from "@/lib/api";
 import type { Dataset } from "@/lib/types";
+import { licenseHref } from "@/lib/licenses";
 import { cn, formatDate, formatNumber } from "@/lib/utils";
 
 const tabs = [
@@ -163,7 +164,7 @@ export function DatasetDetail({ slug }: { slug: string }) {
       <div className="detail-breadcrumb"><Link href="/datasets">Datasets</Link><ChevronRight aria-hidden="true" size={14} /><span>{dataset.topic}</span><ChevronRight aria-hidden="true" size={14} /><span aria-current="page">{dataset.title}</span></div>
       <header className="dataset-header">
         <div className="dataset-header__copy">
-          <div className="detail-badges"><Badge>{dataset.sensorType}</Badge><Badge>{dataset.license}</Badge>{dataset.illustrative ? <Badge className="badge--illustrative">Datos ilustrativos</Badge> : null}<span>v{dataset.version}</span></div>
+          <div className="detail-badges"><Badge>{dataset.sensorType}</Badge><Link className="badge badge--link" href={licenseHref(dataset.license)} aria-label={`Licencia ${dataset.license}: qué permite y qué exige`}>{dataset.license}</Link>{dataset.illustrative ? <Badge className="badge--illustrative">Datos ilustrativos</Badge> : null}<span>v{dataset.version}</span></div>
           <h1>{dataset.title}</h1>
           <p>Publicado por <strong>{dataset.organization}</strong> · Actualizado {formatDate(dataset.updatedAt)}</p>
         </div>

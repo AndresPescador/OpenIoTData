@@ -26,7 +26,9 @@ describe("DatasetCitation", () => {
   it("muestra cabecera, licencia, aviso ilustrativo y BibTeX por defecto", () => {
     render(<DatasetCitation dataset={dataset} origin={origin} />);
     expect(screen.getByRole("heading", { name: /citar este dataset/i })).toBeInTheDocument();
-    expect(screen.getByLabelText("Licencia declarada: CC BY 4.0")).toHaveTextContent("CC BY 4.0");
+    const licenseLink = screen.getByRole("link", { name: /licencia declarada: cc by 4\.0/i });
+    expect(licenseLink).toHaveTextContent("CC BY 4.0");
+    expect(licenseLink).toHaveAttribute("href", "/licencias#cc-by-4-0");
     expect(screen.getByText(/no los cites como mediciones reales/i)).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "BibTeX" })).toHaveAttribute("aria-selected", "true");
     const panel = screen.getByRole("tabpanel");
@@ -89,7 +91,7 @@ describe("DatasetCitation", () => {
 
   it("usa la licencia de relleno cuando el dataset no declara licencia", () => {
     render(<DatasetCitation dataset={{ ...dataset, license: "Licencia no declarada", illustrative: false }} origin={origin} />);
-    expect(screen.getByLabelText("Licencia declarada: Licencia no declarada")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /licencia declarada: licencia no declarada/i })).toHaveAttribute("href", "/licencias");
     expect(screen.queryByText(/no los cites como mediciones reales/i)).not.toBeInTheDocument();
     expect(screen.getByRole("tabpanel")).not.toHaveTextContent("note");
   });
