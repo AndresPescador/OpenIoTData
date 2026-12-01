@@ -1,0 +1,19 @@
+services:
+  minio:
+    image: rustfs/rustfs:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${MINIO_ROOT_USER:-openiotdata}
+      RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-openiotdata-minio-local-only}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-openiotdata}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-openiotdata-minio-local-only}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_API_CORS_ALLOW_ORIGIN:-http://localhost:3000,http://localhost:8080,http://openiotdata.localhost:8080}
+
+  minio-init:
+    image: python:3.12-slim
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        pip install --no-cache-dir boto3 &&
+        python -c "import os, boto3; s3 = boto3.client('s3', endpoint_url='http://minio:9000', aws_access_key_id=os.environ['MINIO_ROOT_USER'], aws_secret_access_key=os.environ['MINIO_ROOT_PASSWORD'], region_name=os.environ.get('S3_REGION', 'us-east-1')); b = os.environ.get('S3_BUCKET', 'openiotdata'); existing = [x['Name'] for x in s3.list_buckets().get('Buckets', [])]; s3.create_bucket(Bucket=b) if b not in existing else None"
