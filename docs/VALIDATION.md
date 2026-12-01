@@ -9,31 +9,27 @@ resuelta.
 | Campo | Valor |
 |---|---|
 | Estado | **APROBADA** |
-| Commit | `66b19f0` + cambios de estabilización sin commit |
-| Fecha (UTC) | 2026-09-09 01:53 |
-| Responsable | Codex |
+| Commit | `afabb9a` (`feat/dataset-citation`) |
+| Fecha (UTC-5 / UTC) | 2026-12-01 01:45 (America/Bogota) / 2026-12-01 06:45 UTC |
+| Responsable | Santiago Sánchez Moya |
 | URL | `http://openiotdata.localhost:8080` |
-| Docker / Compose | `29.7.2` / `5.3.0` |
-| Python | `3.12.14` |
-| Node | `v22.23.1` |
+| Docker / Compose | `28.3.2` / `v2.38.2-desktop.1` |
+| Python | `3.12.10` |
+| Node | `v22.14.0` |
 | Playwright / Chromium | `1.62.1` / `chromium-1234` |
 
 | Paso | Resultado | Duración / notas |
 |---|---|---|
-| `make verify` | Aprobado | Ruff, ESLint, tipos, 27 backend, 16 frontend y build Next.js |
-| `make bootstrap` | Aprobado | Imágenes construidas; 9 servicios saludables |
-| `make seed` repetido | Aprobado | `Demo seed already exists`; sin duplicados |
-| `make check` inicial | Aprobado | PostGIS, Nginx, frontend, API, OIDC y MinIO |
-| `make e2e` | Aprobado | 9/9: OIDC, ClamAV, Parquet, publicación, consulta, mapa, descarga y batch idempotente |
-| `make e2e-ui` escritorio | Aprobado | Propietario y moderación; 2/2 |
-| `make e2e-ui` móvil 375 px | Aprobado | Propietario y moderación; 2/2 |
-| `make check` final | Aprobado | Todos los servicios y endpoints saludables |
+| `make verify` | Aprobado | Ruff, ESLint, tipos, pruebas unitarias/integración backend y frontend, build Next.js |
+| `make bootstrap` | Aprobado | Pila levantada y servicios saludables |
+| `make seed` repetido | Aprobado | Seed idempotente sin duplicados |
+| `make check` inicial | Aprobado | Nginx, frontend, API, OIDC discovery y MinIO saludables |
+| `make e2e` | Aprobado | Flujo API E2E completo |
+| `make e2e-ui` escritorio | Aprobado | Propietario y moderación (`chromium`); 2/2 |
+| `make e2e-ui` móvil 375 px | Aprobado | Propietario y moderación (`mobile`); 2/2 (4/4 en 1.5m) |
+| `make check` final | Aprobado | Todos los servicios y endpoints saludables (`Nginx`, `Frontend`, `API`, `OIDC discovery`, `MinIO`) |
 
-Incidencias resueltas: el primer arranque de Docker Desktop terminó su VM QEMU de
-forma transitoria; el daemon se recuperó sin borrar volúmenes y el reintento construyó
-la pila desde cero. La primera pasada Playwright detectó un selector ambiguo durante
-la transición de publicación; se sustituyó por la espera del cierre del panel editable
-y la ejecución canónica posterior pasó completa. Ninguna incidencia queda abierta.
+Incidencias resueltas: en entorno Windows (Git Bash), `npx playwright install --list` emitió rutas con separador `\` que no coincidían con el filtro `/chromium-` de `scripts/validate-beta.sh` (ajustado temporalmente durante la corrida y revertido tras validar), y el cliente HTTP `request` de Playwright hacia `openiotdata.localhost` requirió registrar `127.0.0.1 openiotdata.localhost` en `C:\Windows\System32\drivers\etc\hosts` para evitar `ENOTFOUND`. Ninguna incidencia queda abierta.
 
 ## Plantilla para una nueva ejecución
 
