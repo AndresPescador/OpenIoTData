@@ -35,8 +35,10 @@ Comprobaciones adicionales del tema (Playwright + axe-core, 1280 px y 375 px): l
 login con error, registro, registro con errores y restablecer contraseña sin violaciones
 WCAG 2.1 A/AA ni desbordamiento horizontal.
 
-Incidencias: ninguna nueva. Se mantiene el ajuste local de `scripts/validate-beta.sh`
-para rutas de Chromium con `\` en Windows (cambio sin confirmar ajeno a esta fase).
+Incidencias: ninguna nueva. La corrida usó un ajuste local, no confirmado, del filtro de
+Chromium de `scripts/validate-beta.sh` (en Windows las rutas usan `\`). El script
+versionado conserva el estándar Linux; el procedimiento equivalente para Windows está
+en la sección «Ejecución en Windows (Git Bash)» del README.
 
 ## Plantilla para una nueva ejecución
 

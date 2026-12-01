@@ -43,6 +43,8 @@ Requisitos:
 - `curl` y `make` para los comandos auxiliares; `jq` y `sha256sum` para `make e2e`.
 - Chromium de Playwright, instalable una vez con `make setup-e2e`.
 
+En Windows, siga además [Ejecución en Windows (Git Bash)](#ejecución-en-windows-git-bash).
+
 Arranque completo:
 
 ```bash
@@ -264,6 +266,101 @@ make setup-e2e
 ```
 
 La pila local reserva aproximadamente 10–12 GB de RAM, principalmente por ClamAV.
+
+## Ejecución en Windows (Git Bash)
+
+Los scripts y el `Makefile` siguen el estándar Linux (`bash`, rutas `/`, `.venv/bin`). En
+Windows funcionan desde **Git Bash** (no desde PowerShell ni `cmd`) con los ajustes
+siguientes, que se pasan en la invocación y no requieren modificar archivos versionados.
+
+### 1. Herramientas
+
+| Herramienta | Instalación en Windows | Comprobación en Git Bash |
+|---|---|---|
+| Git for Windows (incluye Git Bash, `curl` y `sha256sum`) | <https://git-scm.com/download/win> | `bash --version` |
+| Docker Desktop con backend WSL 2 | <https://www.docker.com/products/docker-desktop/> | `docker compose version` |
+| GNU Make (no viene con Git for Windows) | GnuWin32 Make 3.81 en `C:\Program Files (x86)\GnuWin32\bin`, añadido al `PATH` | `make --version` |
+| `jq` (para `make e2e`) | `winget install jqlang.jq` | `jq --version` |
+| Python 3.12 | <https://www.python.org/downloads/windows/> (lanzador `py`) | `py -3.12 --version` |
+| Node.js 22 | <https://nodejs.org/> | `node --version` |
+
+Si una sesión de Git Bash ya abierta no ve `make`, añada a `~/.bashrc`:
+
+```bash
+export PATH="/c/Program Files (x86)/GnuWin32/bin:$PATH"
+```
+
+### 2. Hostname canónico
+
+Chromium resuelve `*.localhost` por sí solo, pero el cliente HTTP de Playwright
+(`make e2e-ui`) no. Añada esta línea a `C:\Windows\System32\drivers\etc\hosts` (editor
+abierto como administrador):
+
+```text
+127.0.0.1 openiotdata.localhost
+```
+
+### 3. Dependencias locales
+
+En Windows el intérprete del entorno virtual está en `Scripts/python.exe`, no en
+`bin/python`. `uvloop` (dependencia opcional de `uvicorn[standard]`, fijada en
+`backend/requirements.lock`) no se instala en Windows y las pruebas no la usan, por lo
+que se omite:
+
+```bash
+py -3.12 -m venv backend/.venv
+# Copias sin uvloop dentro de backend/.venv/ (ignorado por git). No use /tmp: el Python
+# nativo de Windows no ve el /tmp de Git Bash.
+grep -v '^uvloop==' backend/requirements.lock > backend/.venv/requirements-windows.lock
+sed 's#^-r requirements.lock#-r requirements-windows.lock#' \
+  backend/requirements-dev.lock > backend/.venv/requirements-dev-windows.lock
+backend/.venv/Scripts/python.exe -m pip install -r backend/.venv/requirements-dev-windows.lock
+(cd frontend && npm ci && npx playwright install chromium)
+```
+
+### 4. Variables para `make`
+
+GnuWin32 expande `$(MAKE)` a `C:/Program Files (x86)/GnuWin32/bin/make` sin comillas, lo
+que rompe las recetas recursivas (`syntax error near unexpected token '('`). Pase
+`MAKE=make` y el intérprete de Windows en cada invocación:
+
+```bash
+export BACKEND_PYTHON="$PWD/backend/.venv/Scripts/python.exe"
+make verify MAKE=make BACKEND_PYTHON="$BACKEND_PYTHON"
+make test   MAKE=make BACKEND_PYTHON="$BACKEND_PYTHON"
+```
+
+`make bootstrap`, `make check`, `make seed`, `make e2e`, `make e2e-ui` y
+`make keycloak-theme` no necesitan variables adicionales.
+
+### 5. `make validate-beta` en Windows
+
+`scripts/validate-beta.sh` comprueba Chromium filtrando la salida de
+`npx playwright install --list` por `/chromium-`; en Windows esa salida usa `\`, por lo
+que el script se detiene con «Chromium de Playwright no está disponible» aunque esté
+instalado. Ejecute la misma secuencia de la puerta manualmente, en el mismo orden:
+
+```bash
+export BACKEND_PYTHON="$PWD/backend/.venv/Scripts/python.exe"
+(cd frontend && npx playwright install --list | grep -i chromium-)   # confirmar Chromium
+make verify MAKE=make BACKEND_PYTHON="$BACKEND_PYTHON" \
+  && make bootstrap && make seed && make check \
+  && make e2e && make e2e-ui && make check
+```
+
+Registre el resultado en [`docs/VALIDATION.md`](docs/VALIDATION.md) como en Linux.
+
+### 6. Rutas dentro de contenedores
+
+Git Bash convierte los argumentos que empiezan por `/` en rutas de Windows
+(`/opt/keycloak` → `C:/Program Files/Git/opt/keycloak`). Al ejecutar comandos manuales
+dentro de un contenedor, desactive la conversión:
+
+```bash
+MSYS_NO_PATHCONV=1 docker compose exec -T keycloak ls /opt/keycloak/themes
+```
+
+Los scripts del repositorio ya no dependen de esa conversión.
 
 ## Seguridad y gobierno de datos
 
