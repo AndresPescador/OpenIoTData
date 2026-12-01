@@ -9,8 +9,8 @@ resuelta.
 | Campo | Valor |
 |---|---|
 | Estado | **APROBADA** |
-| Commit | `afabb9a` (`feat/dataset-citation`) |
-| Fecha (UTC-5 / UTC) | 2026-12-01 01:45 (America/Bogota) / 2026-12-01 06:45 UTC |
+| Commit | `5922669` + cambios sin confirmar de `feat/keycloak-theme` (tema de login `openiotdata`) |
+| Fecha (UTC-5 / UTC) | 2026-12-01 02:30 (America/Bogota) / 2026-12-01 07:30 UTC; duración total 11 min 4 s |
 | Responsable | Santiago Sánchez Moya |
 | URL | `http://openiotdata.localhost:8080` |
 | Docker / Compose | `28.3.2` / `v2.38.2-desktop.1` |
@@ -18,18 +18,25 @@ resuelta.
 | Node | `v22.14.0` |
 | Playwright / Chromium | `1.62.1` / `chromium-1234` |
 
+Invocación en este equipo: `make validate-beta MAKE=make BACKEND_PYTHON="$PWD/backend/.venv/Scripts/python.exe"`.
+
 | Paso | Resultado | Duración / notas |
 |---|---|---|
-| `make verify` | Aprobado | Ruff, ESLint, tipos, pruebas unitarias/integración backend y frontend, build Next.js |
-| `make bootstrap` | Aprobado | Pila levantada y servicios saludables |
+| `make verify` | Aprobado | Ruff sin hallazgos; 36 pytest (cobertura 83,78 %); ESLint 0 avisos; tsc; 40 vitest en 9 archivos; `next build` |
+| `make bootstrap` | Aprobado | Servicios saludables; `scripts/keycloak-theme.sh` dejó `loginTheme: openiotdata` en el realm existente |
 | `make seed` repetido | Aprobado | Seed idempotente sin duplicados |
-| `make check` inicial | Aprobado | Nginx, frontend, API, OIDC discovery y MinIO saludables |
-| `make e2e` | Aprobado | Flujo API E2E completo |
-| `make e2e-ui` escritorio | Aprobado | Propietario y moderación (`chromium`); 2/2 |
-| `make e2e-ui` móvil 375 px | Aprobado | Propietario y moderación (`mobile`); 2/2 (4/4 en 1.5m) |
-| `make check` final | Aprobado | Todos los servicios y endpoints saludables (`Nginx`, `Frontend`, `API`, `OIDC discovery`, `MinIO`) |
+| `make check` inicial | Aprobado | Nginx, frontend, API, OIDC discovery, MinIO y **Tema de login** `OK` |
+| `make e2e` | Aprobado | OIDC → CSV → ClamAV → Parquet → publicación → consulta/mapa/descarga → batch idempotente |
+| `make e2e-ui` escritorio | Aprobado | Registro con el tema nuevo, publicación y moderación (`chromium`); 2/2 |
+| `make e2e-ui` móvil 375 px | Aprobado | Mismo recorrido (`mobile`); 2/2 (4/4 en 2.0 m) |
+| `make check` final | Aprobado | Todos los servicios y endpoints saludables, incluido «Tema de login» |
 
-Incidencias resueltas: en entorno Windows (Git Bash), `npx playwright install --list` emitió rutas con separador `\` que no coincidían con el filtro `/chromium-` de `scripts/validate-beta.sh` (ajustado temporalmente durante la corrida y revertido tras validar), y el cliente HTTP `request` de Playwright hacia `openiotdata.localhost` requirió registrar `127.0.0.1 openiotdata.localhost` en `C:\Windows\System32\drivers\etc\hosts` para evitar `ENOTFOUND`. Ninguna incidencia queda abierta.
+Comprobaciones adicionales del tema (Playwright + axe-core, 1280 px y 375 px): login,
+login con error, registro, registro con errores y restablecer contraseña sin violaciones
+WCAG 2.1 A/AA ni desbordamiento horizontal.
+
+Incidencias: ninguna nueva. Se mantiene el ajuste local de `scripts/validate-beta.sh`
+para rutas de Chromium con `\` en Windows (cambio sin confirmar ajeno a esta fase).
 
 ## Plantilla para una nueva ejecución
 
