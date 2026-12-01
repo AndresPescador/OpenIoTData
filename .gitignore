@@ -43,3 +43,6 @@ Thumbs.db
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
+
+# Ajustes locales de Docker Compose (Compose los carga automáticamente)
+docker-compose.override.yml
