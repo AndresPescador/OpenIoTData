@@ -25,7 +25,7 @@ cd frontend && npm ci && cd ..
 
 En Windows use Git Bash y los ajustes de
 [Ejecución en Windows (Git Bash)](README.md#ejecución-en-windows-git-bash) (intérprete en
-`Scripts/`, lock sin `uvloop`, `MAKE=make` y secuencia manual de `validate-beta`).
+`Scripts/`, lock sin `uvloop`, `MAKE=make` y `BACKEND_PYTHON` en `validate-beta`).
 
 Antes de enviar:
 

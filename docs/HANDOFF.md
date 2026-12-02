@@ -138,8 +138,8 @@ sensibles y no debe subirse al repositorio.
 - La CSP local tolera scripts inline de Next.js; producción requiere nonces/hashes.
 - Keycloak corre en `start-dev` con el tema montado desde el host y la caché de temas
   desactivada; en producción el tema debe empaquetarse en la imagen y usar `start`.
-- En Windows, `make validate-beta` se detiene en la comprobación de Chromium; siga la
-  secuencia equivalente de la sección «Ejecución en Windows (Git Bash)» del README.
+- En Windows, `make validate-beta` necesita `MAKE=make` y el `BACKEND_PYTHON` de
+  `Scripts/`; vea la sección «Ejecución en Windows (Git Bash)» del README.
 - El rate limit es por proceso y Redis no está autenticado; ambos requieren rediseño
   antes de escalar horizontalmente.
 - El build local de `npm ci` reporta seis advisories transitivos (dos moderados, dos

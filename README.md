@@ -338,16 +338,12 @@ make test   MAKE=make BACKEND_PYTHON="$BACKEND_PYTHON"
 ### 5. `make validate-beta` en Windows
 
 `scripts/validate-beta.sh` comprueba Chromium filtrando la salida de
-`npx playwright install --list` por `/chromium-`; en Windows esa salida usa `\`, por lo
-que el script se detiene con «Chromium de Playwright no está disponible» aunque esté
-instalado. Ejecute la misma secuencia de la puerta manualmente, en el mismo orden:
+`npx playwright install --list` por `[/\\]chromium-`, que acepta tanto las rutas de
+Linux (`/`) como las de Windows (`\`). Basta con pasar las variables del apartado
+anterior:
 
 ```bash
-export BACKEND_PYTHON="$PWD/backend/.venv/Scripts/python.exe"
-(cd frontend && npx playwright install --list | grep -i chromium-)   # confirmar Chromium
-make verify MAKE=make BACKEND_PYTHON="$BACKEND_PYTHON" \
-  && make bootstrap && make seed && make check \
-  && make e2e && make e2e-ui && make check
+make validate-beta MAKE=make BACKEND_PYTHON="$PWD/backend/.venv/Scripts/python.exe"
 ```
 
 Registre el resultado en [`docs/VALIDATION.md`](docs/VALIDATION.md) como en Linux.
