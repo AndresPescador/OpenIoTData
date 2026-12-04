@@ -29,6 +29,7 @@ from app.db.models import (
 )
 from app.db.session import get_session
 from app.schemas import (
+    CatalogStats,
     CurrentUser,
     DataQuery,
     DatasetDetail,
@@ -40,6 +41,7 @@ from app.schemas import (
 )
 from app.services.catalog import audit, dataset_detail, dataset_summary, version_read
 from app.services.query import execute_points, execute_query
+from app.services.stats import build_catalog_stats
 from app.services.storage import get_storage
 
 router = APIRouter(prefix="/api/v1", tags=["public catalog"])
@@ -245,6 +247,23 @@ async def list_datasets(
     datasets = datasets[:limit]
     next_cursor = _encode_cursor(datasets[-1], sort) if has_more and datasets else None
     return DatasetPage(items=[dataset_summary(item) for item in datasets], next_cursor=next_cursor)
+
+
+@router.get("/stats", response_model=CatalogStats)
+async def catalog_stats(session: AsyncSession = Depends(get_session)) -> CatalogStats:
+    """Aggregated metrics computed only over published, public datasets."""
+
+    statement = (
+        select(Dataset)
+        .where(
+            Dataset.status == DatasetStatus.PUBLISHED,
+            Dataset.visibility == "public",
+            Dataset.published_at.is_not(None),
+        )
+        .options(*dataset_graph_options())
+    )
+    datasets = list((await session.scalars(statement)).unique())
+    return build_catalog_stats(datasets)
 
 
 @router.get("/datasets/{slug}", response_model=DatasetDetail)

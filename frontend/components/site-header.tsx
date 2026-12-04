@@ -10,6 +10,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 const navigation = [
   { href: "/datasets", label: "Explorar" },
   { href: "/map", label: "Mapa" },
+  { href: "/stats", label: "Estadísticas" },
   { href: "/docs/api", label: "Documentación API" },
   { href: "/publish", label: "Publicar datos" },
 ];

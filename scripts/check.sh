@@ -64,5 +64,13 @@ check_url "Frontend" "http://127.0.0.1:${FRONTEND_PORT}/"
 check_url "API" "http://127.0.0.1:${API_PORT}/health"
 check_url "OIDC discovery" "http://127.0.0.1:${WEB_PORT}/auth/realms/openiotdata/.well-known/openid-configuration"
 check_url "MinIO" "http://127.0.0.1:${MINIO_API_PORT}/minio/health/live"
+login_url="http://127.0.0.1:${WEB_PORT}/auth/realms/openiotdata/protocol/openid-connect/auth?client_id=openiotdata-web&response_type=code&scope=openid&redirect_uri=http%3A%2F%2Fopeniotdata.localhost%3A${WEB_PORT}%2F"
+printf '  %-18s ' "Tema de login"
+if curl --fail --silent --show-error --max-time 10 "$login_url" | grep -q 'login/openiotdata/css/styles.css'; then
+  echo "OK"
+else
+  echo "FALLÓ (el realm no usa el tema openiotdata; ejecuta 'make keycloak-theme')" >&2
+  exit 1
+fi
 
 echo "Infraestructura saludable."

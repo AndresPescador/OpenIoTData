@@ -15,9 +15,12 @@ desarrollo y demostración interna; no es una configuración apta para Internet.
 
 La UI cubre catálogo, consulta, mapa, descarga, publicación y gestión del propietario
 (versiones, tokens y archivo). El rol `moderator` puede listar, revisar, resolver o
-descartar reportes en `/admin`. La API pública existente se mantiene compatible; el
-único endpoint añadido para la gestión es el listado seguro de tokens, que nunca
-devuelve su secreto.
+descartar reportes en `/admin`. La ficha de cada dataset ofrece una cita BibTeX/APA y su
+enlace canónico, y `/stats` muestra métricas agregadas del catálogo publicado. La API
+pública existente se mantiene compatible; los endpoints añadidos son aditivos: el
+listado seguro de tokens (nunca devuelve su secreto) y `GET /api/v1/stats` (anónimo,
+sólo datasets publicados y públicos). El login y el registro usan un tema de Keycloak
+propio con la identidad visual del portal.
 
 ## Mapa de servicios
 
@@ -68,6 +71,13 @@ El realm se importa cuando Keycloak crea sus datos por primera vez. Si un volume
 local anterior no contiene `demo.moderator`, cree ese usuario y asígnele los roles
 `publisher` y `moderator` desde la consola local; no borre volúmenes con datos útiles.
 
+Las pantallas de login y registro usan el tema `openiotdata`
+(`infra/keycloak/themes/openiotdata/`, montado de sólo lectura en `/opt/keycloak/themes`).
+Como el import no se repite sobre un realm existente, `make bootstrap` ejecuta
+`scripts/keycloak-theme.sh`, que fija `loginTheme=openiotdata` y los idiomas `es`/`en`
+con `kcadm.sh`; puede repetirse con `make keycloak-theme`. En `start-dev` la caché de
+temas está desactivada: basta recargar la página para ver cambios en `.ftl` o `.css`.
+
 ## Ciclo diario, pruebas y depuración
 
 ```bash
@@ -76,8 +86,8 @@ make wait          # esperar healthchecks
 make ps            # estado
 make logs          # logs agregados
 make lint          # Ruff, ESLint y TypeScript
-make test          # 27 backend + 16 frontend
-make check         # servicios, PostGIS y endpoints
+make test          # 36 backend + 40 frontend
+make check         # servicios, PostGIS, endpoints y tema de login
 make down          # detener sin borrar datos
 ```
 
@@ -91,7 +101,13 @@ antes de atribuir el fallo a la aplicación.
 ## Datos demo y límites de seguridad
 
 `make seed` es idempotente y sólo carga contenido sintético señalado como
-demostración. Las cargas se consideran hostiles: no omita ClamAV, no publique el
+demostración. Publica 7 datasets ilustrativos (`backend/app/seed.py`) que cubren los
+seis formatos (CSV, TSV, JSON, NDJSON, GeoJSON y Parquet), seis licencias, siete lugares
+de Colombia y una serie histórica de 2023; `ruido-ambiental-bogota-demostracion` tiene
+dos versiones publicadas. Los datasets se identifican por slug, las versiones por número
+y los recursos por un UUID v5 determinista, de modo que repetir el seed no duplica
+filas ni objetos y nunca sobrescribe un original; una versión interrumpida se reanuda.
+El modo demo del frontend (`frontend/lib/demo-data.ts`) refleja el mismo catálogo. Las cargas se consideran hostiles: no omita ClamAV, no publique el
 bucket, no interpole SQL y no exponga tokens completos en listados o logs. El secreto
 de ingesta se muestra una única vez al crearlo y sólo se conserva su hash.
 
@@ -119,6 +135,10 @@ sensibles y no debe subirse al repositorio.
   sigue siendo una puerta manual por consumo de recursos.
 - Compose usa imágenes externas sin digest y credenciales demo: no desplegar tal cual.
 - La CSP local tolera scripts inline de Next.js; producción requiere nonces/hashes.
+- Keycloak corre en `start-dev` con el tema montado desde el host y la caché de temas
+  desactivada; en producción el tema debe empaquetarse en la imagen y usar `start`.
+- En Windows, `make validate-beta` se detiene en la comprobación de Chromium; siga la
+  secuencia equivalente de la sección «Ejecución en Windows (Git Bash)» del README.
 - El rate limit es por proceso y Redis no está autenticado; ambos requieren rediseño
   antes de escalar horizontalmente.
 - El build local de `npm ci` reporta seis advisories transitivos (dos moderados, dos

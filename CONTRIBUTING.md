@@ -23,6 +23,10 @@ backend/.venv/bin/pip install -r backend/requirements-dev.lock
 cd frontend && npm ci && cd ..
 ```
 
+En Windows use Git Bash y los ajustes de
+[Ejecución en Windows (Git Bash)](README.md#ejecución-en-windows-git-bash) (intérprete en
+`Scripts/`, lock sin `uvloop`, `MAKE=make` y secuencia manual de `validate-beta`).
+
 Antes de enviar:
 
 ```bash

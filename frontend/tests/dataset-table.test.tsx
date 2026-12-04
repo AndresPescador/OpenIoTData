@@ -12,7 +12,7 @@ describe("DatasetTable", () => {
     render(<DatasetTable datasets={[demoDatasets[1], demoDatasets[0]]} onSelect={onSelect} />);
 
     const table = screen.getByRole("table", { name: /datasets encontrados/i });
-    expect(within(table).getByRole("link", { name: /ruido ambiental/i })).toHaveAttribute("href", "/datasets/ruido-ambiental-puntos-estrategicos");
+    expect(within(table).getByRole("link", { name: /ruido ambiental/i })).toHaveAttribute("href", "/datasets/ruido-ambiental-bogota-demostracion");
     const sortButton = within(table).getByRole("button", { name: /dataset/i });
     await user.click(sortButton);
     expect(within(table).getAllByRole("row")[1]).toHaveTextContent("Calidad del aire");

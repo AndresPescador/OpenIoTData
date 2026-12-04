@@ -4,7 +4,7 @@ BACKEND_PYTHON ?= $(shell if test -x "$(CURDIR)/backend/.venv312/bin/python"; th
 
 .DEFAULT_GOAL := help
 
-.PHONY: help bootstrap config up wait seed check setup-e2e e2e e2e-ui validate-beta verify ps logs down restart migrate test lint build backup
+.PHONY: help bootstrap config up wait seed check keycloak-theme setup-e2e e2e e2e-ui validate-beta verify ps logs down restart migrate test lint build backup
 
 help: ## Muestra los comandos disponibles
 	@awk 'BEGIN {FS = ":.*## "; printf "OpenIoTData — comandos locales\n\n"} /^[a-zA-Z_-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -26,6 +26,9 @@ seed: ## Carga el catálogo ilustrativo de forma idempotente
 
 check: ## Ejecuta comprobaciones de infraestructura y endpoints
 	./scripts/check.sh
+
+keycloak-theme: ## Aplica el tema de login openiotdata al realm existente
+	./scripts/keycloak-theme.sh
 
 setup-e2e: ## Instala Chromium para las pruebas Playwright
 	cd frontend && npx playwright install chromium

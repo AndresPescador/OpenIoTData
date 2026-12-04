@@ -4,11 +4,13 @@ import type {
   ApiEnvelope,
   CatalogFilters,
   CatalogResponse,
+  CatalogStats,
   Dataset,
   DatasetPoint,
   DraftPayload,
   ModerationItem,
   SensorReading,
+  StatsBucket,
 } from "@/lib/types";
 
 const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
@@ -187,6 +189,11 @@ function locationFrom(coverage: BackendSpatialCoverage | null, fallback = "Cober
   };
 }
 
+/** Seeded demonstration datasets declare themselves through their tags. */
+export function isIllustrative(tags: string[]): boolean {
+  return tags.some((tag) => ["demostración", "demostracion", "ilustrativo", "ilustrativa"].includes(tag.toLocaleLowerCase("es")));
+}
+
 function emptyDataset(summary: BackendDatasetSummary): Dataset {
   const date = summary.published_at?.slice(0, 10) ?? "1970-01-01";
   return {
@@ -219,6 +226,7 @@ function emptyDataset(summary: BackendDatasetSummary): Dataset {
     resources: [],
     activity: [],
     quality: { technical: "Con observaciones", completeness: 0, provenance: "Declarada" },
+    illustrative: isIllustrative(summary.tags),
     status: summary.status,
   };
 }
@@ -741,5 +749,127 @@ export async function updateModerationReport(reportId: string, status: "reviewin
     if (!allowDemoFallback) throw error;
     const current = demoModeration.find((item) => item.id === reportId) ?? demoModeration[0];
     return { data: { ...current, state: status, status: status === "reviewing" ? "Pendiente" : "Revisado" }, meta: { source: "demo", notice: demoNotice } };
+  }
+}
+
+interface BackendStatsBucket { key: string; datasets: number; resources: number; rows: number }
+export interface BackendCatalogStats {
+  generated_at: string;
+  totals: { datasets: number; published_versions: number; resources: number; rows: number; bytes: number; downloads: number };
+  by_topic: BackendStatsBucket[];
+  by_format: BackendStatsBucket[];
+  by_license: BackendStatsBucket[];
+  geographic: {
+    datasets_with_location: number;
+    datasets_without_location: number;
+    bbox: [number, number, number, number] | null;
+    locations: Array<{ slug: string; title: string; topic: string | null; latitude: number; longitude: number }>;
+  };
+  temporal: { datasets_with_coverage: number; starts_at: string | null; ends_at: string | null; by_year: Array<{ year: number; datasets: number }> };
+}
+
+export function adaptCatalogStats(payload: BackendCatalogStats): CatalogStats {
+  return {
+    generatedAt: payload.generated_at,
+    totals: {
+      datasets: payload.totals.datasets,
+      publishedVersions: payload.totals.published_versions,
+      resources: payload.totals.resources,
+      rows: payload.totals.rows,
+      bytes: payload.totals.bytes,
+      downloads: payload.totals.downloads,
+    },
+    byTopic: payload.by_topic,
+    // The backend reports normalized lowercase formats; show the catalog labels.
+    byFormat: payload.by_format.map((bucket) => ({ ...bucket, key: formatResource(bucket.key) })),
+    byLicense: payload.by_license,
+    geographic: {
+      withLocation: payload.geographic.datasets_with_location,
+      withoutLocation: payload.geographic.datasets_without_location,
+      bbox: payload.geographic.bbox,
+      locations: payload.geographic.locations,
+    },
+    temporal: {
+      withCoverage: payload.temporal.datasets_with_coverage,
+      start: payload.temporal.starts_at,
+      end: payload.temporal.ends_at,
+      byYear: payload.temporal.by_year,
+    },
+  };
+}
+
+function rankBuckets(counts: Map<string, StatsBucket>): StatsBucket[] {
+  return Array.from(counts.values()).sort((left, right) => right.datasets - left.datasets || left.key.localeCompare(right.key, "es"));
+}
+
+function bucket(counts: Map<string, StatsBucket>, key: string): StatsBucket {
+  const existing = counts.get(key) ?? { key, datasets: 0, resources: 0, rows: 0 };
+  counts.set(key, existing);
+  return existing;
+}
+
+/** Same aggregation rules as GET /stats, applied to the illustrative demo catalog. */
+export function computeCatalogStats(datasets: Dataset[], generatedAt = new Date().toISOString()): CatalogStats {
+  const published = datasets.filter((item) => item.status === "published");
+  const topics = new Map<string, StatsBucket>();
+  const formats = new Map<string, StatsBucket>();
+  const licenses = new Map<string, StatsBucket>();
+  const years = new Map<number, number>();
+  const starts: string[] = [];
+  const ends: string[] = [];
+  for (const item of published) {
+    bucket(topics, item.topic.trim() || "Sin tema").datasets += 1;
+    bucket(licenses, item.license.trim() || "Sin licencia").datasets += 1;
+    for (const format of new Set(item.formats)) bucket(formats, format).datasets += 1;
+    for (const resource of item.resources) {
+      const entry = bucket(formats, resource.format);
+      entry.resources += 1;
+      entry.rows += resource.rows;
+    }
+    if (item.temporal.start || item.temporal.end) {
+      const start = item.temporal.start || item.temporal.end;
+      const end = item.temporal.end || item.temporal.start;
+      starts.push(start);
+      ends.push(end);
+      const [first, last] = [Number(start.slice(0, 4)), Number(end.slice(0, 4))].sort((a, b) => a - b);
+      for (let year = first; year <= Math.min(last, first + 199); year += 1) years.set(year, (years.get(year) ?? 0) + 1);
+    }
+  }
+  const locations = published.flatMap((item) => item.location ? [{ slug: item.slug, title: item.title, topic: item.topic, latitude: item.location.latitude, longitude: item.location.longitude }] : []);
+  const bbox: CatalogStats["geographic"]["bbox"] = locations.length
+    ? [Math.min(...locations.map((item) => item.longitude)), Math.min(...locations.map((item) => item.latitude)), Math.max(...locations.map((item) => item.longitude)), Math.max(...locations.map((item) => item.latitude))]
+    : null;
+  return {
+    generatedAt,
+    totals: {
+      datasets: published.length,
+      publishedVersions: published.reduce((sum, item) => sum + Math.max(1, Number.parseInt(item.version, 10) || 1), 0),
+      resources: published.reduce((sum, item) => sum + item.resources.length, 0),
+      rows: published.reduce((sum, item) => sum + item.rows, 0),
+      bytes: 0,
+      downloads: published.reduce((sum, item) => sum + item.downloads, 0),
+    },
+    byTopic: rankBuckets(topics),
+    byFormat: rankBuckets(formats),
+    byLicense: rankBuckets(licenses),
+    geographic: { withLocation: locations.length, withoutLocation: published.length - locations.length, bbox, locations: locations.sort((left, right) => left.title.localeCompare(right.title, "es")) },
+    temporal: {
+      withCoverage: starts.length,
+      start: starts.length ? starts.slice().sort()[0] : null,
+      end: ends.length ? ends.slice().sort().at(-1) ?? null : null,
+      byYear: Array.from(years.entries()).sort(([left], [right]) => left - right).map(([year, count]) => ({ year, datasets: count })),
+    },
+  };
+}
+
+export async function getCatalogStats(): Promise<ApiEnvelope<CatalogStats>> {
+  try {
+    if (!configuredApiUrl && allowDemoFallback) throw new Error("demo");
+    const payload = await request<BackendCatalogStats>("/stats");
+    return { data: adaptCatalogStats(payload), meta: { source: "api" } };
+  } catch (error) {
+    if (!allowDemoFallback) throw error;
+    await wait(120);
+    return { data: computeCatalogStats(demoDatasets), meta: { source: "demo", notice: demoNotice } };
   }
 }

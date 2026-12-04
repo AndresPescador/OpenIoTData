@@ -32,6 +32,7 @@
 | Geografía y series temporales | Mapeo de tiempo, sensor y coordenadas; cobertura PostGIS, puntos y visualizaciones. |
 | Reutilización | Previsualización, consulta parametrizada, mapa y descarga versionada del original o normalizado. |
 | Ingesta continua | Lotes append-only con tokens limitados por dataset e `Idempotency-Key`, disponible mediante API. |
+| Citación y métricas | Cita BibTeX/APA y enlace canónico por versión publicada; página `/stats` y `GET /api/v1/stats` con agregados reales del catálogo. |
 
 ## Inicio rápido
 
@@ -42,6 +43,8 @@ Requisitos:
 - Python 3.12 y Node.js 22 para la puerta de calidad local.
 - `curl` y `make` para los comandos auxiliares; `jq` y `sha256sum` para `make e2e`.
 - Chromium de Playwright, instalable una vez con `make setup-e2e`.
+
+En Windows, siga además [Ejecución en Windows (Git Bash)](#ejecución-en-windows-git-bash).
 
 Arranque completo:
 
@@ -62,7 +65,8 @@ Comandos habituales:
 make up       # construir e iniciar
 make wait     # esperar servicios saludables
 make seed     # recargar datos ilustrativos, sin duplicarlos
-make check    # comprobar Compose y endpoints
+make check    # comprobar Compose, endpoints y tema de login
+make keycloak-theme # aplicar el tema de login a un realm ya existente
 make e2e      # publicar/consultar/descargar un dataset temporal y archivarlo
 make e2e-ui   # probar el recorrido crítico desde Chromium y móvil
 make setup-e2e # instalar Chromium de Playwright
@@ -235,7 +239,7 @@ Si se activa en Compose para una comprobación aislada, reconstruya `frontend` p
 NEXT_PUBLIC_DEMO_MODE=true docker compose build frontend
 ```
 
-La pantalla de inicio de sesión de Keycloak permite crear una cuenta local mediante “Crear cuenta”. Las cuentas locales pueden publicar datasets y el catálogo sigue siendo anónimo para lectura.
+La pantalla de inicio de sesión de Keycloak (tema propio `openiotdata`, con la misma identidad visual del portal) permite crear una cuenta local mediante “Crear cuenta”. Las cuentas locales pueden publicar datasets y el catálogo sigue siendo anónimo para lectura.
 
 Para el proxy de mismo origen, use la pila Compose. El frontend compilado recibe `NEXT_PUBLIC_API_URL=/api/v1`; Nginx conserva la URI al enviarla a FastAPI, por lo que nunca se duplica `/api/v1`.
 
@@ -251,7 +255,7 @@ docker compose config --quiet
 bash -n scripts/*.sh
 ```
 
-`make test` ejecuta 27 pruebas backend y 16 frontend. Cada caso backend expira a los
+`make test` ejecuta 36 pruebas backend y 40 frontend. Cada caso backend expira a los
 60 segundos y produce un volcado de stacks a los 45 segundos. `make validate-beta`
 es la puerta manual canónica: ejecuta calidad, arranque, repetición idempotente del
 seed, salud, E2E API, E2E de navegador en escritorio/móvil y salud final. La evidencia se registra en
@@ -264,6 +268,101 @@ make setup-e2e
 ```
 
 La pila local reserva aproximadamente 10–12 GB de RAM, principalmente por ClamAV.
+
+## Ejecución en Windows (Git Bash)
+
+Los scripts y el `Makefile` siguen el estándar Linux (`bash`, rutas `/`, `.venv/bin`). En
+Windows funcionan desde **Git Bash** (no desde PowerShell ni `cmd`) con los ajustes
+siguientes, que se pasan en la invocación y no requieren modificar archivos versionados.
+
+### 1. Herramientas
+
+| Herramienta | Instalación en Windows | Comprobación en Git Bash |
+|---|---|---|
+| Git for Windows (incluye Git Bash, `curl` y `sha256sum`) | <https://git-scm.com/download/win> | `bash --version` |
+| Docker Desktop con backend WSL 2 | <https://www.docker.com/products/docker-desktop/> | `docker compose version` |
+| GNU Make (no viene con Git for Windows) | GnuWin32 Make 3.81 en `C:\Program Files (x86)\GnuWin32\bin`, añadido al `PATH` | `make --version` |
+| `jq` (para `make e2e`) | `winget install jqlang.jq` | `jq --version` |
+| Python 3.12 | <https://www.python.org/downloads/windows/> (lanzador `py`) | `py -3.12 --version` |
+| Node.js 22 | <https://nodejs.org/> | `node --version` |
+
+Si una sesión de Git Bash ya abierta no ve `make`, añada a `~/.bashrc`:
+
+```bash
+export PATH="/c/Program Files (x86)/GnuWin32/bin:$PATH"
+```
+
+### 2. Hostname canónico
+
+Chromium resuelve `*.localhost` por sí solo, pero el cliente HTTP de Playwright
+(`make e2e-ui`) no. Añada esta línea a `C:\Windows\System32\drivers\etc\hosts` (editor
+abierto como administrador):
+
+```text
+127.0.0.1 openiotdata.localhost
+```
+
+### 3. Dependencias locales
+
+En Windows el intérprete del entorno virtual está en `Scripts/python.exe`, no en
+`bin/python`. `uvloop` (dependencia opcional de `uvicorn[standard]`, fijada en
+`backend/requirements.lock`) no se instala en Windows y las pruebas no la usan, por lo
+que se omite:
+
+```bash
+py -3.12 -m venv backend/.venv
+# Copias sin uvloop dentro de backend/.venv/ (ignorado por git). No use /tmp: el Python
+# nativo de Windows no ve el /tmp de Git Bash.
+grep -v '^uvloop==' backend/requirements.lock > backend/.venv/requirements-windows.lock
+sed 's#^-r requirements.lock#-r requirements-windows.lock#' \
+  backend/requirements-dev.lock > backend/.venv/requirements-dev-windows.lock
+backend/.venv/Scripts/python.exe -m pip install -r backend/.venv/requirements-dev-windows.lock
+(cd frontend && npm ci && npx playwright install chromium)
+```
+
+### 4. Variables para `make`
+
+GnuWin32 expande `$(MAKE)` a `C:/Program Files (x86)/GnuWin32/bin/make` sin comillas, lo
+que rompe las recetas recursivas (`syntax error near unexpected token '('`). Pase
+`MAKE=make` y el intérprete de Windows en cada invocación:
+
+```bash
+export BACKEND_PYTHON="$PWD/backend/.venv/Scripts/python.exe"
+make verify MAKE=make BACKEND_PYTHON="$BACKEND_PYTHON"
+make test   MAKE=make BACKEND_PYTHON="$BACKEND_PYTHON"
+```
+
+`make bootstrap`, `make check`, `make seed`, `make e2e`, `make e2e-ui` y
+`make keycloak-theme` no necesitan variables adicionales.
+
+### 5. `make validate-beta` en Windows
+
+`scripts/validate-beta.sh` comprueba Chromium filtrando la salida de
+`npx playwright install --list` por `/chromium-`; en Windows esa salida usa `\`, por lo
+que el script se detiene con «Chromium de Playwright no está disponible» aunque esté
+instalado. Ejecute la misma secuencia de la puerta manualmente, en el mismo orden:
+
+```bash
+export BACKEND_PYTHON="$PWD/backend/.venv/Scripts/python.exe"
+(cd frontend && npx playwright install --list | grep -i chromium-)   # confirmar Chromium
+make verify MAKE=make BACKEND_PYTHON="$BACKEND_PYTHON" \
+  && make bootstrap && make seed && make check \
+  && make e2e && make e2e-ui && make check
+```
+
+Registre el resultado en [`docs/VALIDATION.md`](docs/VALIDATION.md) como en Linux.
+
+### 6. Rutas dentro de contenedores
+
+Git Bash convierte los argumentos que empiezan por `/` en rutas de Windows
+(`/opt/keycloak` → `C:/Program Files/Git/opt/keycloak`). Al ejecutar comandos manuales
+dentro de un contenedor, desactive la conversión:
+
+```bash
+MSYS_NO_PATHCONV=1 docker compose exec -T keycloak ls /opt/keycloak/themes
+```
+
+Los scripts del repositorio ya no dependen de esa conversión.
 
 ## Seguridad y gobierno de datos
 
@@ -326,7 +425,7 @@ La transición a ClickHouse, Trino o tiles vectoriales sólo se justifica con da
 ```text
 backend/                 FastAPI, modelos, workers y migraciones
 frontend/                Next.js y experiencia del catálogo
-infra/                   Nginx, realm Keycloak e inicialización PostGIS
+infra/                   Nginx, realm y tema de login de Keycloak, inicialización PostGIS
 scripts/                 bootstrap, seed, checks y backups
 docs/                    API, ingesta, handoff, roadmap, validación, políticas y ADR
 docker-compose.yml       pila local completa

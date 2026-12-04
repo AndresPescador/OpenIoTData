@@ -21,7 +21,7 @@ OpenIoTData separa el plano de control del plano de datos:
 - El **plano de datos** es orientado a objetos: originales y derivados inmutables bajo claves generadas por la plataforma.
 - El **plano de cálculo** es asíncrono: escaneo, inferencia, conversión, perfiles y exportaciones en workers.
 
-El API FastAPI es un monolito modular y comparte modelos/transacciones entre módulos. Celery es un proceso distinto sobre la misma versión del código. Nginx sirve frontend, API e identidad bajo un mismo origen; PostgreSQL, Redis, MinIO y ClamAV no se exponen fuera del host en la configuración local.
+El API FastAPI es un monolito modular y comparte modelos/transacciones entre módulos. Celery es un proceso distinto sobre la misma versión del código. Nginx sirve frontend, API e identidad bajo un mismo origen (Keycloak presenta login y registro con el tema `openiotdata` de `infra/keycloak/themes/`); PostgreSQL, Redis, MinIO y ClamAV no se exponen fuera del host en la configuración local.
 
 ## Flujo de un recurso
 
