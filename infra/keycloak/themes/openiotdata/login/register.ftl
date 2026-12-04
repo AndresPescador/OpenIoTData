@@ -92,9 +92,9 @@
                         }
                     </script>
                     <button class="oid-button oid-button--primary oid-button--block g-recaptcha" type="submit"
-                            data-sitekey="${recaptchaSiteKey}" data-callback="onSubmitRecaptcha" data-action="${recaptchaAction}">Register</button>
+                            data-sitekey="${recaptchaSiteKey}" data-callback="onSubmitRecaptcha" data-action="${recaptchaAction}">Registrarse</button>
                 <#else>
-                    <button class="oid-button oid-button--primary oid-button--block" type="submit">Register</button>
+                    <button class="oid-button oid-button--primary oid-button--block" type="submit">Registrarse</button>
                 </#if>
             </div>
 
