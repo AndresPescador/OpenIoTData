@@ -9,7 +9,7 @@ resuelta.
 | Campo | Valor |
 |---|---|
 | Estado | **APROBADA** |
-| Commit | `ecd5afe` (`feat/license-guide`: guía pública de licencias) + cambio sin confirmar del filtro de Chromium de `scripts/validate-beta.sh` (acepta `/` y `\`) |
+| Commit | `542f447` (guía pública de licencias) + `ecf15a2` (filtro de Chromium de `scripts/validate-beta.sh`, acepta `/` y `\`) |
 | Fecha (UTC-5 / UTC) | 2026-12-01 19:55 (America/Bogota) / 2026-12-02 00:55 UTC; duración total 8 min 50 s |
 | Responsable | Santiago Sánchez Moya |
 | URL | `http://openiotdata.localhost:8080` |
