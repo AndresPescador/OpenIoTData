@@ -1,9 +1,10 @@
 "use client";
 
 import { Check, Clipboard, Link2, Quote, TriangleAlert } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { licenseHref } from "@/lib/licenses";
 import { buildCitation, canonicalDatasetUrl, citationInputFromDataset, citationLicense, type CitationFormat } from "@/lib/citation";
 import type { Dataset } from "@/lib/types";
 
@@ -76,7 +77,7 @@ export function DatasetCitation({ dataset, origin, accessedAt }: { dataset: Data
     <section className="detail-section citation-card" aria-labelledby={headingId}>
       <div className="citation-card__header">
         <h2 id={headingId}><Quote aria-hidden="true" size={20} /> Citar este dataset</h2>
-        <Badge className="citation-card__license" aria-label={`Licencia declarada: ${dataset.license}`}>{license ?? dataset.license}</Badge>
+        <Link className="badge badge--link citation-card__license" href={licenseHref(dataset.license)} aria-label={`Licencia declarada: ${dataset.license}. Ver qué permite y qué exige`}>{license ?? dataset.license}</Link>
       </div>
       <p className="citation-card__intro">
         Si usas estos datos en una investigación, informe o aplicación, cita la versión {dataset.version} para que otras personas puedan reproducir tu trabajo.

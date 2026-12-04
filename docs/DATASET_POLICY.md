@@ -4,11 +4,18 @@ Esta política orienta el MVP y no sustituye asesoría jurídica. El publicador 
 
 ## Licencia obligatoria
 
-Un dataset no puede publicarse sin una licencia explícita declarada en sus metadatos. El modelo actual aplica esa licencia del dataset a sus versiones y no guarda una licencia independiente por versión. Las opciones recomendadas son:
+Un dataset no puede publicarse sin una licencia explícita declarada en sus metadatos. El modelo actual aplica esa licencia del dataset a todas sus versiones y no guarda una licencia independiente por versión. El asistente de publicación ofrece seis licencias, siempre con estos nombres canónicos:
 
-- **CC0 1.0**, cuando el titular desea renunciar a derechos en la medida permitida.
-- **CC BY 4.0**, cuando exige atribución.
-- **ODC-BY 1.0** u **ODbL 1.0**, cuando corresponde proteger una base de datos y se entienden sus obligaciones.
+| Licencia | Tipo | Atribución | Compartir igual | Cuándo usarla |
+|---|---|---|---|---|
+| **CC BY 4.0** | contenido | sí | no | máxima reutilización citando la fuente (opción por defecto) |
+| **CC BY-SA 4.0** | contenido | sí | sí | las versiones derivadas deben seguir abiertas en las mismas condiciones |
+| **CC0 1.0** | contenido | no | no | el titular renuncia a sus derechos en la medida permitida |
+| **ODC-By 1.0** | base de datos | sí | no | proteger una base de datos exigiendo atribución |
+| **ODbL 1.0** | base de datos | sí | sí | las bases de datos derivadas que se publiquen deben seguir abiertas |
+| **PDDL 1.0** | base de datos | no | no | dedicar la base de datos y su contenido al dominio público |
+
+Todas permiten copiar, modificar y el uso comercial. La guía pública `/licencias` del portal detalla permisos, obligaciones, cuándo usar cada una y el enlace a su texto legal oficial. La lista vive en una única fuente, `frontend/lib/licenses.ts`, que comparten el asistente, el filtro del catálogo, la guía y los badges de licencia. La grafía `ODC BY 1.0` usada anteriormente se reconoce como alias de `ODC-By 1.0`.
 
 “Público”, “open data”, la licencia del código de OpenIoTData o subir un archivo no conceden por sí solos permiso de reutilización. Una licencia personalizada debe incluir texto o enlace estable y será objeto de revisión. No se aceptará “sin licencia” para un dataset público.
 

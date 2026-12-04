@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, CircleDot, CloudUpload, FileCheck2, FlaskConical, MapPin, Save, ShieldCheck, TableProperties } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleDot, CloudUpload, ExternalLink, FileCheck2, FlaskConical, MapPin, Save, ShieldCheck, TableProperties } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -11,6 +11,7 @@ import { DemoNotice } from "@/components/shared/demo-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { createDraft, getJob, getManagedDraft, publishDraft, type RemoteDraft } from "@/lib/api";
+import { canonicalLicense, LICENSES, LICENSES_PATH } from "@/lib/licenses";
 import type { DraftPayload } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -108,6 +109,8 @@ export function PublishWizard() {
       try {
         const parsed = JSON.parse(saved) as Partial<DraftPayload> & { locationName?: unknown };
         delete parsed.locationName;
+        // Drafts saved before the license list was unified may hold a legacy spelling.
+        if (typeof parsed.license === "string" && parsed.license) parsed.license = canonicalLicense(parsed.license);
         form.reset({ ...defaults, ...parsed });
       } catch {
         window.localStorage.removeItem("openiotdata:publish-draft");
@@ -322,8 +325,9 @@ export function PublishWizard() {
         {step === 4 ? (
           <fieldset className="wizard-panel" ref={wizardPanelRef} tabIndex={-1}><legend>Licencia y revisión</legend><p className="panel-intro">Sólo publica datos que puedas compartir. La licencia quedará declarada en la ficha del dataset.</p>
             <div className="license-options" role="radiogroup" aria-required="true" aria-describedby={form.formState.errors.license ? "license-error" : undefined}>
-              {[{ id: "CC BY 4.0", copy: "Reutilización con atribución" }, { id: "CC0 1.0", copy: "Dedicación al dominio público" }, { id: "ODC BY 1.0", copy: "Base de datos con atribución" }, { id: "ODbL 1.0", copy: "Base de datos con compartir igual" }].map((license) => <label key={license.id} className={cn(values.license === license.id && "is-selected")}><input type="radio" required value={license.id} {...form.register("license")} /><span><strong>{license.id}</strong><small>{license.copy}</small></span></label>)}
+              {LICENSES.map((license) => <label key={license.id} className={cn(values.license === license.id && "is-selected")}><input type="radio" required value={license.id} {...form.register("license")} /><span><strong>{license.id}</strong><small>{license.summary}</small></span></label>)}
             </div>
+            <p className="license-help"><Link className="text-link" href={LICENSES_PATH} target="_blank" rel="noopener">¿Qué implica cada licencia? <ExternalLink aria-hidden="true" size={15} /><span className="sr-only"> (se abre en una pestaña nueva; tu borrador se conserva)</span></Link></p>
             {form.formState.errors.license ? <p className="field-error" id="license-error" role="alert">{form.formState.errors.license.message}</p> : null}
             <div className="review-sheet"><h2>Resumen del borrador</h2><dl><div><dt>Título</dt><dd>{values.title || "Pendiente"}</dd></div><div><dt>Recurso procesado</dt><dd>{reviewedResourceName || "Pendiente"}</dd></div><div><dt>SHA-256</dt><dd><code>{reviewedResourceChecksum || "Pendiente"}</code></dd></div><div><dt>Tema</dt><dd>{values.topic || "Pendiente"}</dd></div><div><dt>Medida</dt><dd>{values.measureField || "Pendiente"}</dd></div><div><dt>Tiempo</dt><dd>{values.timeField || "Sin mapear"}</dd></div><div><dt>Ubicación</dt><dd>{values.latitudeField && values.longitudeField ? `${values.latitudeField} / ${values.longitudeField} · precisión original` : "Sin mapear"}</dd></div><div><dt>Licencia</dt><dd>{values.license || "Pendiente"}</dd></div></dl></div>
             <label className="publication-confirm"><input type="checkbox" required aria-required="true" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} /><span>Confirmo que tengo autorización para publicar estos datos, revisé posibles datos personales y entiendo que las coordenadas mapeadas conservarán la precisión del archivo.</span></label>

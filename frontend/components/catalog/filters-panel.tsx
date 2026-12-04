@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarRange, FileType2, LocateFixed, MapPin, RadioTower, SlidersHorizontal, Waves } from "lucide-react";
+import { LICENSE_IDS } from "@/lib/licenses";
 import type { CatalogFilters } from "@/lib/types";
 
 interface FiltersPanelProps {
@@ -59,10 +60,7 @@ export function FiltersPanel({ filters, onChange, onClear }: FiltersPanelProps) 
         <label htmlFor="filter-license"><span className="license-glyph" aria-hidden="true">CC</span> Licencia</label>
         <select id="filter-license" value={filters.license ?? ""} onChange={(event) => onChange({ license: event.target.value })}>
           <option value="">Todas las licencias</option>
-          <option>CC BY 4.0</option>
-          <option>CC0 1.0</option>
-          <option>ODC BY 1.0</option>
-          <option>ODbL 1.0</option>
+          {LICENSE_IDS.map((license) => <option key={license}>{license}</option>)}
         </select>
       </div>
 

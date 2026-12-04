@@ -30,6 +30,7 @@ como capacidades «sólo API».
 - Cita BibTeX/APA y enlace canónico de la versión publicada en la ficha del dataset.
 - Seed idempotente con 7 datasets ilustrativos (seis formatos y licencias).
 - `GET /api/v1/stats` y página pública `/stats` con agregados reales del catálogo.
+- Guía pública `/licencias` y lista única de seis licencias con nombres canónicos.
 - Tema de login y registro `openiotdata` en Keycloak, accesible a 375 px.
 
 Salida: `make validate-beta` aprobado con evidencia en [VALIDATION.md](VALIDATION.md).
@@ -49,6 +50,17 @@ motor analítico por anticipación.
 TLS, secretos gestionados, eliminación de credenciales demo, CSP con nonce, MFA para
 moderación, servicios administrados o endurecidos, rate limit distribuido, imágenes
 por digest, SBOM, escaneo de dependencias y revisión legal/privacidad.
+
+**Contrato de licencias (decisión de beta).** Hoy la lista de licencias vive sólo en el
+frontend (`frontend/lib/licenses.ts`) y el backend acepta `license` como texto libre,
+exigiendo sólo que exista al publicar. Es deliberado: en beta, tocar el backend sólo
+compensa si se está cerrando el contrato de datos o si el filtrado inconsistente rompe
+flujos o pruebas, y ninguna de las dos cosas ocurre mientras la lista siga iterando. El
+coste conocido es que el filtro `license` distingue guiones y espacios (un dataset antiguo
+con `ODC BY 1.0` no aparece al filtrar por `ODC-By 1.0`). Cuando la lista se declare
+definitiva, o antes de salir de beta: exponer la lista desde el API (por ejemplo,
+`GET /api/v1/licenses`), validar `license` contra ella con un ADR, normalizar el filtro y
+decidir mediante migración reversible cómo tratar los valores heredados.
 
 Salida: threat model y checklist de despliegue aprobados antes de exponer el sistema a
 Internet.

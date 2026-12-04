@@ -28,7 +28,7 @@ if [[ ! -f frontend/node_modules/@playwright/test/package.json ]]; then
   exit 1
 fi
 
-if ! (cd frontend && npx playwright install --list 2>/dev/null | grep -q "/chromium-"); then
+if ! (cd frontend && npx playwright install --list 2>/dev/null | grep -Eq '[/\\]chromium-'); then
   echo "Error: Chromium de Playwright no está disponible. Ejecuta 'make setup-e2e'." >&2
   exit 1
 fi

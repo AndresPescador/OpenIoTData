@@ -16,7 +16,8 @@ desarrollo y demostración interna; no es una configuración apta para Internet.
 La UI cubre catálogo, consulta, mapa, descarga, publicación y gestión del propietario
 (versiones, tokens y archivo). El rol `moderator` puede listar, revisar, resolver o
 descartar reportes en `/admin`. La ficha de cada dataset ofrece una cita BibTeX/APA y su
-enlace canónico, y `/stats` muestra métricas agregadas del catálogo publicado. La API
+enlace canónico, `/stats` muestra métricas agregadas del catálogo publicado y `/licencias` explica qué
+permite y qué exige cada licencia ofrecida (lista única en `frontend/lib/licenses.ts`). La API
 pública existente se mantiene compatible; los endpoints añadidos son aditivos: el
 listado seguro de tokens (nunca devuelve su secreto) y `GET /api/v1/stats` (anónimo,
 sólo datasets publicados y públicos). El login y el registro usan un tema de Keycloak
@@ -137,8 +138,8 @@ sensibles y no debe subirse al repositorio.
 - La CSP local tolera scripts inline de Next.js; producción requiere nonces/hashes.
 - Keycloak corre en `start-dev` con el tema montado desde el host y la caché de temas
   desactivada; en producción el tema debe empaquetarse en la imagen y usar `start`.
-- En Windows, `make validate-beta` se detiene en la comprobación de Chromium; siga la
-  secuencia equivalente de la sección «Ejecución en Windows (Git Bash)» del README.
+- En Windows, `make validate-beta` necesita `MAKE=make` y el `BACKEND_PYTHON` de
+  `Scripts/`; vea la sección «Ejecución en Windows (Git Bash)» del README.
 - El rate limit es por proceso y Redis no está autenticado; ambos requieren rediseño
   antes de escalar horizontalmente.
 - El build local de `npm ci` reporta seis advisories transitivos (dos moderados, dos
